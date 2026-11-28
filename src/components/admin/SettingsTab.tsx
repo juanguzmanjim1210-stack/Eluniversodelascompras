@@ -109,7 +109,7 @@ export default function SettingsTab() {
 
   const setPal = (key: keyof AppearancePalette, value: string) =>
     setF((prev) => (prev ? { ...prev, appearance: { ...prev.appearance, palette: { ...prev.appearance.palette, [key]: value } } } : prev));
-  const setApp = (key: "tricolor" | "stars" | "titleGradient" | "logoFloat", value: boolean) =>
+  const setApp = (key: "tricolor" | "stars" | "titleGradient" | "logoFloat" | "hiddenPriceText", value: boolean | string) =>
     setF((prev) => (prev ? { ...prev, appearance: { ...prev.appearance, [key]: value } } : prev));
   const resetPalette = () =>
     setF((prev) => (prev ? { ...prev, appearance: { ...prev.appearance, palette: { ...DEFAULT_APPEARANCE.palette } } } : prev));
@@ -208,6 +208,15 @@ export default function SettingsTab() {
             <span className="text-xs font-bold text-slate-500">Vista previa</span>
             <span className="btn btn-brand btn-shine pointer-events-none rounded-xl px-5 py-2.5 text-sm font-bold">{f.buttonText || "Comprar"}</span>
           </div>
+          <Field label="Texto de precio oculto (00)" hint="Se muestra en rojo cuando un producto tiene precio 00. El cliente lo ve al abrir el detalle.">
+            <input value={f.appearance.hiddenPriceText} onChange={(e) => setApp("hiddenPriceText", e.target.value)} placeholder="Ej: Selecciona una opción para ver el precio" className="field" />
+          </Field>
+          {f.appearance.hiddenPriceText && (
+            <div className="rounded-xl bg-rose-50 px-4 py-3">
+              <span className="text-xs font-bold text-slate-400">Vista previa →</span>
+              <p className="mt-1 text-sm font-bold text-[color:var(--c-red)]">👇 {f.appearance.hiddenPriceText}</p>
+            </div>
+          )}
         </Card>
 
         <Card

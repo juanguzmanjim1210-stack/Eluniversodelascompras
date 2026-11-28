@@ -19,6 +19,8 @@ export interface AppearanceSettings {
   titleGradient: boolean;
   /** Vuelo, órbita y sombra del logo. */
   logoFloat: boolean;
+  /** Texto que se muestra cuando el precio está oculto (00). */
+  hiddenPriceText: string;
 }
 
 export interface StoreSettings {

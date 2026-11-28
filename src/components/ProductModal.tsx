@@ -18,11 +18,12 @@ interface ProductModalProps {
   product: Product;
   categories: Category[];
   currency: string;
+  hiddenPriceText: string;
   onClose: () => void;
   onAdd: (product: Product, variant: ProductVariant | null, source?: HTMLElement | null) => void;
 }
 
-export default function ProductModal({ product, categories, currency, onClose, onAdd }: ProductModalProps) {
+export default function ProductModal({ product, categories, currency, hiddenPriceText, onClose, onAdd }: ProductModalProps) {
   const urls = useMemo(() => product.images.map((i) => i.url), [product.images]);
   const count = urls.length;
 
@@ -262,7 +263,7 @@ export default function ProductModal({ product, categories, currency, onClose, o
               </div>
             )}
             {priceHidden && !outOfStock && (
-              <p className="text-sm font-semibold text-slate-400">👇 Selecciona una opción para ver el precio y habilitar la compra</p>
+              <p className="text-sm font-bold text-[color:var(--c-red)]">👇 {hiddenPriceText}</p>
             )}
 
             {product.description?.trim() && (

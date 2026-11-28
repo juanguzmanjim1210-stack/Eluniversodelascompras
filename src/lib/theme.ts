@@ -13,6 +13,9 @@ export const LOGO = {
 
 import type { AppearancePalette, AppearanceSettings } from "@/lib/types";
 
+/** Texto por defecto cuando el precio está oculto (00). */
+export const DEFAULT_HIDDEN_PRICE_TEXT = "👇 Selecciona una opción para ver el precio y habilitar la compra";
+
 /** Apariencia por defecto: la que trae el catálogo si nadie la ha tocado. */
 export const DEFAULT_APPEARANCE: AppearanceSettings = {
   palette: { navy: "#0a1a5c", blue: "#0b44b7", sky: "#1784e6", red: "#f02436", gold: "#d4a62a", yellow: "#fde047" },
@@ -20,6 +23,7 @@ export const DEFAULT_APPEARANCE: AppearanceSettings = {
   stars: true,
   titleGradient: true,
   logoFloat: true,
+  hiddenPriceText: DEFAULT_HIDDEN_PRICE_TEXT,
 };
 
 const HEX = /^#[0-9a-fA-F]{6}$/;
@@ -39,6 +43,7 @@ export function normalizeAppearance(raw: unknown): AppearanceSettings {
   const p = (src.palette ?? {}) as Partial<AppearancePalette>;
   const hex = (v: unknown, fb: string) => (typeof v === "string" && HEX.test(v) ? v : fb);
   const bool = (v: unknown, fb: boolean) => (typeof v === "boolean" ? v : fb);
+  const str = (v: unknown, fb: string) => (typeof v === "string" && v.trim() ? v.trim() : fb);
   return {
     palette: {
       navy: hex(p.navy, d.palette.navy),
@@ -52,6 +57,7 @@ export function normalizeAppearance(raw: unknown): AppearanceSettings {
     stars: bool(src.stars, d.stars),
     titleGradient: bool(src.titleGradient, d.titleGradient),
     logoFloat: bool(src.logoFloat, d.logoFloat),
+    hiddenPriceText: str(src.hiddenPriceText, d.hiddenPriceText),
   };
 }
 

@@ -14,11 +14,12 @@ interface ProductCardProps {
   index: number;
   currency: string;
   buttonText: string;
+  hiddenPriceText: string;
   onOpen: (product: Product) => void;
   onAdd: (product: Product, variant: ProductVariant | null, source?: HTMLElement | null) => void;
 }
 
-function ProductCardBase({ product, index, currency, buttonText, onOpen, onAdd }: ProductCardProps) {
+function ProductCardBase({ product, index, currency, buttonText, hiddenPriceText, onOpen, onAdd }: ProductCardProps) {
   const mediaRef = useRef<HTMLButtonElement>(null);
   const imgRef = useRef<HTMLImageElement>(null);
   const timer = useRef<number | null>(null);
@@ -150,7 +151,7 @@ function ProductCardBase({ product, index, currency, buttonText, onOpen, onAdd }
           </div>
         )}
         {priceHidden && !inactive && (
-          <p className="mt-2 text-xs font-semibold text-slate-400">Ver precio en opciones</p>
+          <p className="mt-2 text-xs font-bold text-[color:var(--c-red)]">{hiddenPriceText}</p>
         )}
 
         <div className="mt-auto pt-3">

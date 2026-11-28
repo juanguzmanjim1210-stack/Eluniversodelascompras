@@ -542,6 +542,7 @@ export default function CatalogPage() {
                 index={i}
                 currency={cur}
                 buttonText={btnText}
+                hiddenPriceText={appearance.hiddenPriceText}
                 onOpen={setSelectedProduct}
                 onAdd={addToCart}
               />
@@ -650,6 +651,7 @@ export default function CatalogPage() {
           product={selectedProduct}
           categories={categories}
           currency={cur}
+          hiddenPriceText={appearance.hiddenPriceText}
           onClose={closeModal}
           onAdd={addToCart}
         />
