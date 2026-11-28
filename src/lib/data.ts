@@ -163,12 +163,15 @@ export async function getProduct(id: string) {
 }
 
 export async function createProduct(body: Record<string, unknown>) {
+  const rawBase = ((body.basePrice as string) || "0").trim();
+  const hidePrice = rawBase === "00";
   const [row] = await db.insert(schema.products).values({
     name: (body.name as string) || "Producto",
     description: (body.description as string) || null,
     categoryId: (body.categoryId as string) || null,
-    basePrice: (body.basePrice as string) || "0",
-    comparePrice: (body.comparePrice as string) || null,
+    basePrice: hidePrice ? "0" : rawBase,
+    // `-1` en comparePrice = «ocultar precio base en el catálogo».
+    comparePrice: hidePrice ? "-1" : ((body.comparePrice as string) || null),
     stock: (body.stock as number) ?? 0,
     badge: (body.badge as string) || null,
     badgeColor: (body.badgeColor as string) || "#f59e0b",
@@ -179,12 +182,14 @@ export async function createProduct(body: Record<string, unknown>) {
 }
 
 export async function updateProduct(id: string, body: Record<string, unknown>) {
+  const rawBase = ((body.basePrice as string) || "0").trim();
+  const hidePrice = rawBase === "00";
   const [row] = await db.update(schema.products).set({
     name: (body.name as string) || "Producto",
     description: (body.description as string) || null,
     categoryId: (body.categoryId as string) || null,
-    basePrice: (body.basePrice as string) || "0",
-    comparePrice: (body.comparePrice as string) || null,
+    basePrice: hidePrice ? "0" : rawBase,
+    comparePrice: hidePrice ? "-1" : ((body.comparePrice as string) || null),
     stock: (body.stock as number) ?? 0,
     badge: (body.badge as string) || null,
     badgeColor: (body.badgeColor as string) || "#f59e0b",

@@ -124,7 +124,7 @@ export default function ProductsTab({ onEdit }: { onEdit: (id: string) => void }
                 <input required autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="Ej: Combo de ollas" className="field" />
               </Field>
               <Field label="Precio de venta">
-                <input type="text" inputMode="decimal" value={basePrice} onChange={(e) => setBasePrice(e.target.value.replace(/[^\d.]/g, ""))} placeholder="0" className="field" />
+                <input type="text" inputMode="decimal" value={basePrice} onChange={(e) => setBasePrice(e.target.value.replace(/[^\d.]/g, ""))} placeholder="Ej: 75000 o 00" className="field" />
               </Field>
               <Field label="Categoría" className="sm:col-span-2">
                 <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)} className="field">
@@ -236,7 +236,7 @@ export default function ProductsTab({ onEdit }: { onEdit: (id: string) => void }
 
                       {/* Precio */}
                       <div className="flex items-baseline gap-1.5">
-                        {isPriceHidden(p.basePrice) ? (
+                        {isPriceHidden(p.basePrice, p.comparePrice) ? (
                           <span className="text-[11px] font-semibold text-slate-400">Ver en opciones</span>
                         ) : (
                           <>

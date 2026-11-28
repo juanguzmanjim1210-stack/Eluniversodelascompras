@@ -39,10 +39,12 @@ export default function ProductModal({ product, categories, currency, onClose, o
   // La opción elegida se conserva por id: si el catálogo se refresca mientras
   // el cliente decide, no se le vuelve a la primera opción.
   const variant = product.variants.find((v) => v.id === variantId) ?? product.variants[0] ?? null;
-  const priceHidden = isPriceHidden(product.basePrice);
-  const price = variant && parseFloat(variant.price) > 0 ? parseFloat(variant.price) : parseFloat(product.basePrice);
+  const priceHidden = isPriceHidden(product.basePrice, product.comparePrice);
+  const variantHasOwnPrice = !!variant && parseFloat(variant.price) > 0;
+  const price = variantHasOwnPrice ? parseFloat(variant!.price) : parseFloat(product.basePrice);
   const discount = getDiscount(product);
   const outOfStock = !product.active;
+  const canAdd = !outOfStock && (!priceHidden || variantHasOwnPrice);
   const categoryName = categories.find((c) => c.id === product.categoryId)?.name ?? null;
   const ready = count > 0 && loadedUrl === urls[index];
   const lowReady = count > 0 && lowUrl === urls[index];
@@ -89,7 +91,7 @@ export default function ProductModal({ product, categories, currency, onClose, o
   }, [added]);
 
   const handleAdd = () => {
-    if (outOfStock || added) return;
+    if (!canAdd || added) return;
     setAdded(true);
     onAdd(product, variant, mainRef.current);
   };
@@ -248,7 +250,7 @@ export default function ProductModal({ product, categories, currency, onClose, o
             {/* Nombre: se reduce lo necesario para que quepa completo, sea corto o largo */}
             <FitText as="h2" text={product.name.trim()} min={18} max={30} lines={4} className="font-extrabold text-slate-900" />
 
-            {/* Precio principal: se oculta cuando basePrice es "-" */}
+            {/* Precio principal: se oculta cuando el admin usa `00` */}
             {!priceHidden && (
               <div>
                 <div className="flex flex-wrap items-end gap-x-3 gap-y-1">
@@ -260,7 +262,7 @@ export default function ProductModal({ product, categories, currency, onClose, o
               </div>
             )}
             {priceHidden && !outOfStock && (
-              <p className="text-sm font-semibold text-slate-400">👇 Selecciona una opción para ver el precio</p>
+              <p className="text-sm font-semibold text-slate-400">👇 Selecciona una opción para ver el precio y habilitar la compra</p>
             )}
 
             {product.description?.trim() && (
@@ -295,7 +297,11 @@ export default function ProductModal({ product, categories, currency, onClose, o
                       >
                         <span className="block w-full break-words pr-5 text-sm font-bold leading-snug text-slate-900">{variantLabel(v)}</span>
                         <span className="mt-1 block text-xs font-semibold text-brand">
-                          {formatMoney(currency, parseFloat(v.price) > 0 ? v.price : product.basePrice)}
+                          {parseFloat(v.price) > 0
+                            ? formatMoney(currency, v.price)
+                            : priceHidden
+                              ? "Sin precio"
+                              : formatMoney(currency, product.basePrice)}
                         </span>
                         <span className={`mt-0.5 block text-[11px] font-medium ${out ? "text-rose-500" : "text-slate-500"}`}>
                           {out ? "Agotado" : `Stock ${v.stock}`}
@@ -317,9 +323,9 @@ export default function ProductModal({ product, categories, currency, onClose, o
 
           {/* Barra de compra: siempre visible, aunque la descripción sea larga */}
           <div className="sticky bottom-0 z-20 border-t border-slate-100 bg-white/95 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur md:p-5">
-            {outOfStock ? (
+            {!canAdd ? (
               <button type="button" disabled className="btn w-full rounded-2xl bg-slate-200 py-3.5 text-base font-bold text-slate-500">
-                Agotado
+                {outOfStock ? "Agotado" : "Selecciona una opción con precio"}
               </button>
             ) : (
               <button

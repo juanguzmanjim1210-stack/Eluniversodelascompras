@@ -45,16 +45,20 @@ const BADGE_SWATCHES = [
 /** La base devuelve «210000.00»; en el campo se muestra «210000». */
 const pretty = (v: string) => (v ? v.replace(/\.00$/, "") : "");
 
-const toForm = (p: Product): InfoForm => ({
-  name: p.name,
-  description: p.description || "",
-  categoryId: p.categoryId || "",
-  basePrice: pretty(p.basePrice),
-  comparePrice: pretty(p.comparePrice || ""),
-  badge: p.badge || "",
-  badgeColor: p.badgeColor || "#f59e0b",
-  active: p.active,
-});
+const toForm = (p: Product): InfoForm => {
+  const hidden = isPriceHidden(p.basePrice, p.comparePrice);
+  return {
+    name: p.name,
+    description: p.description || "",
+    categoryId: p.categoryId || "",
+    // El admin escribe `00` para ocultar el precio del catálogo.
+    basePrice: hidden ? "00" : pretty(p.basePrice),
+    comparePrice: hidden ? "" : pretty(p.comparePrice || ""),
+    badge: p.badge || "",
+    badgeColor: p.badgeColor || "#f59e0b",
+    active: p.active,
+  };
+};
 
 /** Solo dígitos y un punto decimal. */
 const money = (v: string) => v.replace(/[^\d.]/g, "").replace(/(\..*)\./g, "$1");
@@ -144,6 +148,7 @@ export default function ProductEditor({ productId, onBack }: { productId: string
     () => (form ? getDiscount({ basePrice: form.basePrice || "0", comparePrice: form.comparePrice || null }) : null),
     [form]
   );
+  const hiddenPrice = !!form && isPriceHidden(form.basePrice, form.comparePrice || null);
 
   const saveAll = async () => {
     if (!form || !product) return;
@@ -334,16 +339,19 @@ export default function ProductEditor({ productId, onBack }: { productId: string
 
           <Card title="Precios" description="El precio «antes» muestra el descuento automáticamente" icon={<DollarIcon className="h-5 w-5" />}>
             <div className="grid gap-3 sm:grid-cols-2">
-              <Field label="Precio de venta *" hint={form.basePrice ? `Se verá como ${formatMoney("$", form.basePrice)}` : "Escribe un precio en pesos"}>
+              <Field
+                label="Precio de venta *"
+                hint={hiddenPrice ? "Con `00` el catálogo oculta el precio y lo deja visible solo en las variantes." : (form.basePrice ? `Se verá como ${formatMoney("$", form.basePrice)}` : "Escribe un precio en pesos o usa `00` para ocultarlo")}
+              >
                 <span className="relative block">
                   <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 font-bold text-slate-400">$</span>
-                  <input type="text" inputMode="decimal" value={form.basePrice} onChange={(e) => set("basePrice", money(e.target.value))} placeholder="0" className="field pl-8" />
+                  <input type="text" inputMode="decimal" value={form.basePrice} onChange={(e) => set("basePrice", money(e.target.value))} placeholder="Ej: 75000 o 00" className="field pl-8" />
                 </span>
               </Field>
               <Field label="Precio antes (opcional)">
                 <span className="relative block">
                   <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 font-bold text-slate-400">$</span>
-                  <input type="text" inputMode="decimal" value={form.comparePrice} onChange={(e) => set("comparePrice", money(e.target.value))} placeholder="Precio normal" className="field pl-8" />
+                  <input type="text" inputMode="decimal" value={form.comparePrice} onChange={(e) => set("comparePrice", money(e.target.value))} placeholder={hiddenPrice ? "No se usa con 00" : "Precio normal"} className="field pl-8" disabled={hiddenPrice} />
                 </span>
               </Field>
             </div>
@@ -380,7 +388,11 @@ export default function ProductEditor({ productId, onBack }: { productId: string
                           {v.size && <span className="rounded-lg bg-violet-100 px-2.5 py-1 text-xs font-extrabold text-violet-700">{v.size}</span>}
                           {!v.color && !v.size && <span className="rounded-lg bg-slate-200 px-2.5 py-1 text-xs font-extrabold text-slate-600">Única</span>}
                           <span className="text-xs font-bold text-slate-500">
-                            {parseFloat(v.price) > 0 ? formatMoney("$", v.price) : "Precio del producto"}
+                            {parseFloat(v.price) > 0
+                              ? formatMoney("$", v.price)
+                              : hiddenPrice
+                                ? "Pon precio a esta variante"
+                                : "Precio del producto"}
                           </span>
                         </div>
                         <button type="button" onClick={() => handleDeleteVariant(v.id, label)} aria-label={`Eliminar ${label}`} className="btn btn-ghost h-8 w-8 shrink-0 rounded-lg hover:text-rose-500">
@@ -436,13 +448,13 @@ export default function ProductEditor({ productId, onBack }: { productId: string
               </div>
               <div className="space-y-2 p-3">
                 <p className="line-clamp-3 text-sm font-bold leading-tight text-slate-900">{form.name.trim() || "Nombre del producto"}</p>
-                {!isPriceHidden(form.basePrice) && (
+                {!hiddenPrice && (
                   <p className="flex items-baseline gap-2">
                     <span className="text-xl font-extrabold text-brand">{formatMoney("$", form.basePrice || "0")}</span>
                     {discount && <span className="text-xs text-slate-400 line-through">{formatMoney("$", discount.compare)}</span>}
                   </p>
                 )}
-                {isPriceHidden(form.basePrice) && (
+                {hiddenPrice && (
                   <p className="text-[11px] font-semibold text-slate-400">Ver precio en opciones</p>
                 )}
                 <span className={`btn pointer-events-none w-full rounded-xl py-2.5 text-sm font-bold ${form.active ? "btn-brand" : "bg-slate-200 text-slate-500"}`}>{form.active ? "Comprar" : "Agotado"}</span>

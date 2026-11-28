@@ -36,13 +36,13 @@ function ProductCardBase({ product, index, currency, buttonText, onOpen, onAdd }
   const inactive = !product.active;
   const discount = getDiscount(product);
   const hasVariants = product.variants.length > 0;
-  const priceHidden = isPriceHidden(product.basePrice);
+  const priceHidden = isPriceHidden(product.basePrice, product.comparePrice);
   const cover = product.images[0]?.url;
   const second = product.images[1]?.url;
 
   const handleAdd = () => {
-    if (hasVariants) {
-      onOpen(product); // hay que elegir color/talla primero
+    if (hasVariants || priceHidden) {
+      onOpen(product); // si hay variantes o el precio está oculto, primero se elige abajo
       return;
     }
     setDone(true);
@@ -138,7 +138,7 @@ function ProductCardBase({ product, index, currency, buttonText, onOpen, onAdd }
           className={`font-bold ${inactive ? "text-slate-400" : "text-slate-900"}`}
         />
 
-        {/* Precio: se oculta por completo cuando basePrice es "-" */}
+        {/* Precio: se oculta por completo cuando el admin usa `00` */}
         {!priceHidden && (
           <div className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
             <span className={`text-xl font-extrabold tracking-tight sm:text-2xl ${inactive ? "text-slate-400" : "text-brand"}`}>
