@@ -67,6 +67,43 @@ async function writeAppearance(value: unknown): Promise<void> {
   }
 }
 
+/*
+  Foto por variante (`product_variants.image_url`).
+
+  En producción la base de datos puede ir una versión por detrás del código
+  desplegado. Si la columna todavía no existe y el catálogo intenta leer las
+  variantes con Drizzle, PostgreSQL responde 500 y el catálogo queda vacío.
+
+  Igual que con `store_settings.appearance`, la columna se crea sola la primera
+  vez que se toca. Así el despliegue no depende de ejecutar migraciones a mano.
+*/
+let variantImageColumn: boolean | null = null;
+
+async function variantImageReady(): Promise<boolean> {
+  if (variantImageColumn !== null) return variantImageColumn;
+  const exists = async () =>
+    (
+      await pool.query(
+        "SELECT 1 FROM information_schema.columns WHERE table_name = 'product_variants' AND column_name = 'image_url'"
+      )
+    ).rows.length > 0;
+  try {
+    let ready = await exists();
+    if (!ready) {
+      await pool.query("ALTER TABLE product_variants ADD COLUMN IF NOT EXISTS image_url TEXT");
+      ready = await exists();
+    }
+    variantImageColumn = ready;
+    if (!ready) {
+      console.warn("[variants] Sin permisos para crear product_variants.image_url: las fotos por variante no se guardarán.");
+    }
+  } catch (e) {
+    console.warn("[variants] No se pudo preparar la columna image_url:", (e as Error).message);
+    variantImageColumn = false;
+  }
+  return variantImageColumn;
+}
+
 // ===================== STORE SETTINGS =====================
 
 export async function getStoreSettings() {
@@ -135,6 +172,7 @@ export async function deleteCategory(id: string) {
 async function enrichProduct(id: string, data: Record<string, unknown>) {
   const images = await db.select().from(schema.productImages).where(eq(schema.productImages.productId, id)).orderBy(schema.productImages.sortOrder);
   const features = await db.select().from(schema.productFeatures).where(eq(schema.productFeatures.productId, id));
+  await variantImageReady();
   // Orden fijo: sin él, editar el stock de una variante la mandaba al final de la lista.
   const variants = (await db.select().from(schema.productVariants).where(eq(schema.productVariants.productId, id))).sort(compareVariants);
   return { id, ...data, images, features, variants };
@@ -234,6 +272,7 @@ export async function deleteProductFeature(productId: string, featureId: string)
 // ===================== VARIANTS =====================
 
 export async function addProductVariant(productId: string, body: Record<string, unknown>) {
+  await variantImageReady();
   const [row] = await db.insert(schema.productVariants).values({
     productId,
     color: (body.color as string) || null,
@@ -247,6 +286,7 @@ export async function addProductVariant(productId: string, body: Record<string, 
 }
 
 export async function updateProductVariant(productId: string, variantId: string, body: Record<string, unknown>) {
+  await variantImageReady();
   const [row] = await db.update(schema.productVariants).set({
     color: body.color === undefined ? undefined : ((body.color as string) || null),
     size: body.size === undefined ? undefined : ((body.size as string) || null),
