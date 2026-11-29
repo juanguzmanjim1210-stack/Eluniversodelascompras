@@ -30,7 +30,8 @@ export default function ProductModal({ product, categories, currency, hiddenPric
   const [index, setIndex] = useState(0);
   const [auto, setAuto] = useState(true);
   const [lightbox, setLightbox] = useState<number | null>(null);
-  const [variantId, setVariantId] = useState<string | null>(product.variants[0]?.id ?? null);
+  // Ya no se preselecciona ninguna variante: el cliente debe elegirla.
+  const [variantId, setVariantId] = useState<string | null>(null);
   const [added, setAdded] = useState(false);
   const [loadedUrl, setLoadedUrl] = useState<string | null>(null); // la ORIGINAL ya bajó
   const [lowUrl, setLowUrl] = useState<string | null>(null); // la copia ligera ya bajó
@@ -39,13 +40,15 @@ export default function ProductModal({ product, categories, currency, hiddenPric
 
   // La opción elegida se conserva por id: si el catálogo se refresca mientras
   // el cliente decide, no se le vuelve a la primera opción.
-  const variant = product.variants.find((v) => v.id === variantId) ?? product.variants[0] ?? null;
+  const variant = product.variants.find((v) => v.id === variantId) ?? null;
+  const requiresVariant = product.variants.length > 0;
   const priceHidden = isPriceHidden(product.basePrice, product.comparePrice);
   const variantHasOwnPrice = !!variant && parseFloat(variant.price) > 0;
+  const variantInStock = !!variant && variant.stock > 0;
   const price = variantHasOwnPrice ? parseFloat(variant!.price) : parseFloat(product.basePrice);
   const discount = getDiscount(product);
   const outOfStock = !product.active;
-  const canAdd = !outOfStock && (!priceHidden || variantHasOwnPrice);
+  const canAdd = !outOfStock && (!requiresVariant || (variantInStock && (!priceHidden || variantHasOwnPrice)));
   const categoryName = categories.find((c) => c.id === product.categoryId)?.name ?? null;
   const ready = count > 0 && loadedUrl === urls[index];
   const lowReady = count > 0 && lowUrl === urls[index];
@@ -262,8 +265,10 @@ export default function ProductModal({ product, categories, currency, hiddenPric
                 {discount && <p className="mt-1 text-sm font-semibold text-emerald-600">Ahorras {formatMoney(currency, discount.saving)}</p>}
               </div>
             )}
-            {priceHidden && !outOfStock && (
-              <p className="text-sm font-bold text-[color:var(--c-red)]">👇 {hiddenPriceText}</p>
+            {requiresVariant && !outOfStock && !variant && (
+              <p className="text-sm font-bold text-[color:var(--c-red)]">
+                👇 {priceHidden ? hiddenPriceText : "Selecciona una opción para habilitar la compra"}
+              </p>
             )}
 
             {product.description?.trim() && (
@@ -326,7 +331,7 @@ export default function ProductModal({ product, categories, currency, hiddenPric
           <div className="sticky bottom-0 z-20 border-t border-slate-100 bg-white/95 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur md:p-5">
             {!canAdd ? (
               <button type="button" disabled className="btn w-full rounded-2xl bg-slate-200 py-3.5 text-base font-bold text-slate-500">
-                {outOfStock ? "Agotado" : "Selecciona una opción con precio"}
+                {outOfStock ? "Agotado" : !variant ? "Selecciona una variante" : "Selecciona una opción con precio"}
               </button>
             ) : (
               <button

@@ -241,8 +241,21 @@ export async function addProductVariant(productId: string, body: Record<string, 
     price: (body.price as string) || "0",
     stock: (body.stock as number) || 0,
     sku: (body.sku as string) || null,
+    imageUrl: (body.imageUrl as string) || null,
   }).returning();
   return row;
+}
+
+export async function updateProductVariant(productId: string, variantId: string, body: Record<string, unknown>) {
+  const [row] = await db.update(schema.productVariants).set({
+    color: body.color === undefined ? undefined : ((body.color as string) || null),
+    size: body.size === undefined ? undefined : ((body.size as string) || null),
+    price: body.price === undefined ? undefined : ((body.price as string) || "0"),
+    stock: body.stock === undefined ? undefined : ((body.stock as number) || 0),
+    sku: body.sku === undefined ? undefined : ((body.sku as string) || null),
+    imageUrl: body.imageUrl === undefined ? undefined : ((body.imageUrl as string) || null),
+  }).where(and(eq(schema.productVariants.id, variantId), eq(schema.productVariants.productId, productId))).returning();
+  return row ?? null;
 }
 
 export async function deleteProductVariant(productId: string, variantId: string) {

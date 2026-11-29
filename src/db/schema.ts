@@ -41,6 +41,7 @@ export const storeSettings = pgTable("store_settings", {
   warrantyType: varchar("warranty_type", { length: 20 }).notNull().default("none"),
   warrantyText: text("warranty_text"),
   warrantyImages: text("warranty_images"),
+  appearance: text("appearance"),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
@@ -90,4 +91,5 @@ export const productVariants = pgTable("product_variants", {
   price: numeric("price", { precision: 12, scale: 2 }).notNull().default("0"),
   stock: integer("stock").notNull().default(0),
   sku: varchar("sku", { length: 100 }),
+  imageUrl: text("image_url"),
 });

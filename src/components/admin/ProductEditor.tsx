@@ -108,6 +108,9 @@ export default function ProductEditor({ productId, onBack }: { productId: string
   const [varSize, setVarSize] = useState("");
   const [varPrice, setVarPrice] = useState("");
   const [varStock, setVarStock] = useState("0");
+  const [varImageUrl, setVarImageUrl] = useState("");
+  const [variantImageDrafts, setVariantImageDrafts] = useState<Record<string, string>>({});
+  const [savingVariantImage, setSavingVariantImage] = useState<Record<string, boolean>>({});
   const [addingVariant, setAddingVariant] = useState(false);
 
   const load = useCallback(async () => {
@@ -125,6 +128,7 @@ export default function ProductEditor({ productId, onBack }: { productId: string
     const urls = [...prod.images].sort((a, b) => a.sortOrder - b.sortOrder).map((i) => i.url);
     setImages(urls);
     setSavedImages(JSON.stringify(urls));
+    setVariantImageDrafts(Object.fromEntries(prod.variants.map((v) => [v.id, v.imageUrl || ""])));
   }, [api, productId]);
 
   useEffect(() => { load(); }, [load]);
@@ -135,6 +139,7 @@ export default function ProductEditor({ productId, onBack }: { productId: string
     if (p.ok && p.data) {
       const fresh = p.data;
       setProduct((prev) => (prev ? { ...prev, variants: fresh.variants } : fresh));
+      setVariantImageDrafts(Object.fromEntries(fresh.variants.map((v) => [v.id, v.imageUrl || ""])));
     }
   }, [api, productId]);
 
@@ -238,16 +243,29 @@ export default function ProductEditor({ productId, onBack }: { productId: string
     [api, productId, toast]
   );
 
+  const saveVariantImage = async (variantId: string) => {
+    const imageUrl = (variantImageDrafts[variantId] || "").trim();
+    setSavingVariantImage((prev) => ({ ...prev, [variantId]: true }));
+    const r = await api(`/api/products/${productId}/variants`, {
+      method: "PUT",
+      body: { variantId, imageUrl },
+    });
+    setSavingVariantImage((prev) => ({ ...prev, [variantId]: false }));
+    if (!r.ok) return toast(errorText(r, "No se pudo guardar la foto de la variante"), "error");
+    toast("Foto de variante guardada");
+    refreshVariants();
+  };
+
   const handleAddVariant = async (e: FormEvent) => {
     e.preventDefault();
     setAddingVariant(true);
     const r = await api(`/api/products/${productId}/variants`, {
       method: "POST",
-      body: { color: varColor, size: varSize, price: varPrice || "0", stock: parseInt(varStock, 10) || 0 },
+      body: { color: varColor, size: varSize, price: varPrice || "0", stock: parseInt(varStock, 10) || 0, imageUrl: varImageUrl.trim() || null },
     });
     setAddingVariant(false);
     if (!r.ok) return toast(errorText(r, "No se pudo agregar la variante"), "error");
-    setVarColor(""); setVarSize(""); setVarPrice(""); setVarStock("0");
+    setVarColor(""); setVarSize(""); setVarPrice(""); setVarStock("0"); setVarImageUrl("");
     toast("Variante agregada");
     refreshVariants();
   };
@@ -405,6 +423,37 @@ export default function ProductEditor({ productId, onBack }: { productId: string
                         </span>
                         <StockInput value={v.stock} onCommit={commitStock(v.id)} label={`Cantidad de ${label}`} />
                       </div>
+                      <div className="mt-3 flex gap-3 rounded-2xl border border-slate-200 bg-white p-3">
+                        <div className="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-xl bg-slate-100 text-slate-300">
+                          {variantImageDrafts[v.id] ? (
+                            <Photo src={variantImageDrafts[v.id]} sizes="64px" widths={THUMB_WIDTHS} alt="" className="h-full w-full object-cover" />
+                          ) : (
+                            <ImageIcon className="h-6 w-6" />
+                          )}
+                        </div>
+                        <div className="min-w-0 flex-1 space-y-2">
+                          <label className="block">
+                            <span className="mb-1.5 block text-xs font-bold text-slate-600">Foto de esta variante</span>
+                            <input
+                              value={variantImageDrafts[v.id] || ""}
+                              onChange={(e) => setVariantImageDrafts((prev) => ({ ...prev, [v.id]: e.target.value }))}
+                              placeholder="https://i.ibb.co/..."
+                              className="field font-mono text-sm"
+                            />
+                          </label>
+                          <div className="flex items-center justify-between gap-2">
+                            <p className="text-[11px] leading-snug text-slate-400">Esta foto aparecerá en el carrito cuando el cliente elija esta opción.</p>
+                            <button
+                              type="button"
+                              onClick={() => saveVariantImage(v.id)}
+                              disabled={savingVariantImage[v.id]}
+                              className="btn btn-dark rounded-xl px-3 py-2 text-xs font-bold disabled:opacity-50"
+                            >
+                              <SaveIcon className="h-4 w-4" /> {savingVariantImage[v.id] ? "Guardando…" : "Guardar foto"}
+                            </button>
+                          </div>
+                        </div>
+                      </div>
                     </li>
                   );
                 })}
@@ -421,6 +470,9 @@ export default function ProductEditor({ productId, onBack }: { productId: string
                 </Field>
                 <Field label="Precio distinto" hint="Vacío = usa el del producto">
                   <input type="text" inputMode="decimal" value={varPrice} onChange={(e) => setVarPrice(money(e.target.value))} placeholder="Opcional" className="field py-2.5" />
+                </Field>
+                <Field label="Foto de la variante" hint="Se mostrará en el carrito cuando el cliente elija esta opción." className="col-span-2">
+                  <input value={varImageUrl} onChange={(e) => setVarImageUrl(e.target.value)} placeholder="https://i.ibb.co/..." className="field py-2.5 font-mono text-sm" />
                 </Field>
               </div>
               <button type="submit" disabled={addingVariant} className="btn btn-dark w-full rounded-xl py-3 text-sm font-bold disabled:opacity-60">

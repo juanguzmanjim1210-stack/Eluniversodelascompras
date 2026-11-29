@@ -244,8 +244,8 @@ export default function Cart({
                     style={{ "--i": Math.min(index, 8) } as CSSProperties}
                   >
                     <div className="h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-slate-100">
-                      {item.product.images[0] ? (
-                        <Photo src={item.product.images[0].url} sizes="80px" widths={THUMB_WIDTHS} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
+                      {item.variant?.imageUrl || item.product.images[0] ? (
+                        <Photo src={item.variant?.imageUrl || item.product.images[0].url} sizes="80px" widths={THUMB_WIDTHS} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
                       ) : (
                         <div className="flex h-full w-full items-center justify-center text-slate-300"><CartIcon className="h-6 w-6" /></div>
                       )}
