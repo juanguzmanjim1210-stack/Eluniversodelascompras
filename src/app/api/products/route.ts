@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getProducts, createProduct } from "@/lib/data";
+import { getProducts, createProduct, reorderProducts } from "@/lib/data";
 import { isAuthenticated } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
@@ -31,5 +31,20 @@ export async function POST(req: NextRequest) {
   } catch (e) {
     console.error("POST products error:", e);
     return NextResponse.json({ error: "Error creando" }, { status: 500 });
+  }
+}
+
+export async function PUT(req: NextRequest) {
+  if (!(await isAuthenticated(req))) {
+    return NextResponse.json({ error: "No autorizado" }, { status: 401 });
+  }
+  try {
+    const { ids } = await req.json();
+    if (!Array.isArray(ids)) return NextResponse.json({ error: "ids required" }, { status: 400 });
+    await reorderProducts(ids);
+    return NextResponse.json({ ok: true });
+  } catch (e) {
+    console.error("PUT reorder error:", e);
+    return NextResponse.json({ error: "Error al reordenar" }, { status: 500 });
   }
 }

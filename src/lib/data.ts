@@ -242,6 +242,18 @@ export async function deleteProduct(id: string) {
   await db.delete(schema.products).where(eq(schema.products.id, id));
 }
 
+export async function reorderProducts(ids: string[]) {
+  // Se usa una transacción para que el cambio de orden sea atómico y perfecto.
+  return await db.transaction(async (tx) => {
+    for (let i = 0; i < ids.length; i++) {
+      await tx
+        .update(schema.products)
+        .set({ sortOrder: i })
+        .where(eq(schema.products.id, ids[i]));
+    }
+  });
+}
+
 // ===================== IMAGES =====================
 
 export async function setProductImages(productId: string, urls: string[]) {

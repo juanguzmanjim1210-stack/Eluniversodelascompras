@@ -119,6 +119,7 @@ export default function ProductEditor({ productId, onBack }: { productId: string
   const [editColor, setEditColor] = useState("");
   const [editSize, setEditSize] = useState("");
   const [editPrice, setEditPrice] = useState("");
+  const [editStock, setEditStock] = useState("");
   const [savingVariantEdit, setSavingVariantEdit] = useState(false);
 
   const load = useCallback(async () => {
@@ -251,11 +252,12 @@ export default function ProductEditor({ productId, onBack }: { productId: string
     [api, productId, toast]
   );
 
-  const startEditVariant = (v: { id: string; color: string | null; size: string | null; price: string }) => {
+  const startEditVariant = (v: { id: string; color: string | null; size: string | null; price: string; stock: number }) => {
     setEditingVariantId(v.id);
     setEditColor(v.color || "");
     setEditSize(v.size || "");
     setEditPrice(v.price && parseFloat(v.price) > 0 ? v.price.replace(/\.00$/, "") : "");
+    setEditStock(String(v.stock));
   };
 
   const cancelEditVariant = () => {
@@ -263,6 +265,7 @@ export default function ProductEditor({ productId, onBack }: { productId: string
     setEditColor("");
     setEditSize("");
     setEditPrice("");
+    setEditStock("");
   };
 
   const saveVariantEdit = async () => {
@@ -270,7 +273,13 @@ export default function ProductEditor({ productId, onBack }: { productId: string
     setSavingVariantEdit(true);
     const r = await api(`/api/products/${productId}/variants`, {
       method: "PUT",
-      body: { variantId: editingVariantId, color: editColor, size: editSize, price: editPrice || "0" },
+      body: {
+        variantId: editingVariantId,
+        color: editColor,
+        size: editSize,
+        price: editPrice || "0",
+        stock: parseInt(editStock, 10) || 0,
+      },
     });
     setSavingVariantEdit(false);
     if (!r.ok) return toast(errorText(r, "No se pudo guardar la variante"), "error");
@@ -452,7 +461,10 @@ export default function ProductEditor({ productId, onBack }: { productId: string
                             <Field label="Talla">
                               <input value={editSize} onChange={(e) => setEditSize(e.target.value)} placeholder="Ej: M" className="field py-2.5" />
                             </Field>
-                            <Field label="Precio" className="col-span-2">
+                            <Field label="Cantidad (Stock)">
+                              <input type="text" inputMode="numeric" pattern="[0-9]*" value={editStock} onChange={(e) => setEditStock(e.target.value.replace(/\D/g, ""))} placeholder="0" className="field no-spin py-2.5" />
+                            </Field>
+                            <Field label="Precio">
                               <span className="relative block">
                                 <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 font-bold text-slate-400">$</span>
                                 <input type="text" inputMode="decimal" value={editPrice} onChange={(e) => setEditPrice(money(e.target.value))} placeholder="Usar precio del producto" className="field py-2.5 pl-8" />
