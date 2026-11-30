@@ -86,13 +86,30 @@ export default function ProductsTab({ onEdit }: { onEdit: (id: string) => void }
     const swapIdx = direction === "up" ? index - 1 : index + 1;
     if (swapIdx < 0 || swapIdx >= products.length) return;
     const a = products[index];
-    const bItem = products[swapIdx];
+    const b = products[swapIdx];
+    // Intercambiamos los sortOrder reales de cada producto, no los índices del array.
+    const orderA = a.sortOrder;
+    const orderB = b.sortOrder;
+    // Si ambos tienen el mismo sortOrder (datos viejos), se separan un punto.
+    const newA = orderA === orderB ? (direction === "up" ? orderB - 1 : orderB + 1) : orderB;
+    const newB = orderA === orderB ? orderA : orderA;
+    // Actualizamos localmente primero para que la UI responda al instante.
+    setProducts((prev) => {
+      const copy = [...prev];
+      copy[index] = { ...a, sortOrder: newA };
+      copy[swapIdx] = { ...b, sortOrder: newB };
+      // Reordenamos como lo hace el servidor: por sortOrder y luego por fecha.
+      copy.sort((x, y) => x.sortOrder - y.sortOrder || new Date(y.createdAt).getTime() - new Date(x.createdAt).getTime());
+      return copy;
+    });
     const [ra, rb] = await Promise.all([
-      api(`/api/products/${a.id}`, { method: "PUT", body: { ...a, sortOrder: swapIdx } }),
-      api(`/api/products/${bItem.id}`, { method: "PUT", body: { ...bItem, sortOrder: index } }),
+      api(`/api/products/${a.id}`, { method: "PUT", body: { ...a, sortOrder: newA } }),
+      api(`/api/products/${b.id}`, { method: "PUT", body: { ...b, sortOrder: newB } }),
     ]);
-    if (!ra.ok || !rb.ok) toast("No se pudo cambiar el orden", "error");
-    fetchData();
+    if (!ra.ok || !rb.ok) {
+      toast("No se pudo cambiar el orden", "error");
+      fetchData(); // Si falló, recargamos el orden real del servidor.
+    }
   };
 
   if (loading) return <LoadingBlock />;
