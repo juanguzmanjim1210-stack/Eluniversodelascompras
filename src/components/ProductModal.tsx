@@ -210,14 +210,7 @@ export default function ProductModal({ product, categories, currency, hiddenPric
               </span>
             )}
 
-            <span className="absolute left-3 top-3 flex flex-col items-start gap-1.5">
-              {outOfStock && <span className="rounded-lg bg-slate-900 px-3 py-1.5 text-sm font-bold text-white shadow-lg">AGOTADO</span>}
-              {product.badge && !outOfStock && (
-                <span className="rounded-lg px-3 py-1.5 text-sm font-extrabold text-white shadow-lg" style={{ backgroundColor: product.badgeColor || "#f59e0b" }}>
-                  {product.badge}
-                </span>
-              )}
-            </span>
+            {/* Las etiquetas (badge, agotado) se muestran debajo del nombre, no sobre las fotos */}
           </div>
 
           {/* Miniaturas: copias diminutas (unos KB cada una), no compiten con la foto principal */}
@@ -248,19 +241,26 @@ export default function ProductModal({ product, categories, currency, hiddenPric
                   <TagIcon className="h-3.5 w-3.5" /> {categoryName}
                 </span>
               )}
+              {product.badge && !outOfStock && (
+                <span className="rounded-full px-3 py-1 text-xs font-extrabold text-white" style={{ backgroundColor: product.badgeColor || "#f59e0b" }}>
+                  {product.badge}
+                </span>
+              )}
               {outOfStock && <span className="rounded-full bg-rose-50 px-3 py-1 text-xs font-bold text-rose-600">❌ Agotado</span>}
             </div>
 
             {/* Nombre: se reduce lo necesario para que quepa completo, sea corto o largo */}
             <FitText as="h2" text={product.name.trim()} min={18} max={30} lines={4} className="font-extrabold text-slate-900" />
 
-            {/* Porcentaje de descuento debajo del título */}
+            {/* Descuento debajo del nombre */}
             {discount && !outOfStock && (
-              <div className="flex items-center gap-2">
-                <span className="inline-flex items-center rounded-lg bg-[color:var(--c-red)] px-2.5 py-1 text-sm font-black text-white shadow-sm">
-                  ¡OFERTA -{discount.pct}%!
+              <div className="flex flex-wrap items-center gap-2 rounded-xl bg-rose-50 px-3.5 py-2.5">
+                <span className="rounded-lg bg-[color:var(--c-red)] px-2.5 py-1 text-sm font-black text-white">
+                  -{discount.pct}%
                 </span>
-                <span className="text-xs font-bold text-[color:var(--c-red)] animate-pulse">AHORRAS {formatMoney(currency, discount.saving)}</span>
+                <span className="text-sm font-extrabold text-[color:var(--c-red)]">
+                  Ahorras {formatMoney(currency, discount.saving)}
+                </span>
               </div>
             )}
 
