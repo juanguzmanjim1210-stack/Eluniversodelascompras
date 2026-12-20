@@ -254,15 +254,23 @@ export default function ProductModal({ product, categories, currency, hiddenPric
             {/* Nombre: se reduce lo necesario para que quepa completo, sea corto o largo */}
             <FitText as="h2" text={product.name.trim()} min={18} max={30} lines={4} className="font-extrabold text-slate-900" />
 
+            {/* Porcentaje de descuento debajo del título */}
+            {discount && !outOfStock && (
+              <div className="flex items-center gap-2">
+                <span className="inline-flex items-center rounded-lg bg-[color:var(--c-red)] px-2.5 py-1 text-sm font-black text-white shadow-sm">
+                  ¡OFERTA -{discount.pct}%!
+                </span>
+                <span className="text-xs font-bold text-[color:var(--c-red)] animate-pulse">AHORRAS {formatMoney(currency, discount.saving)}</span>
+              </div>
+            )}
+
             {/* Precio principal: se oculta cuando el admin usa `00` */}
             {!priceHidden && (
               <div>
                 <div className="flex flex-wrap items-end gap-x-3 gap-y-1">
                   <span className="text-3xl font-extrabold tracking-tight text-brand sm:text-4xl">{formatMoney(currency, price)}</span>
                   {discount && <span className="pb-1 text-lg font-medium text-slate-400 line-through">{formatMoney(currency, discount.compare)}</span>}
-                  {discount && <span className="mb-1.5 rounded-lg bg-[color:var(--c-red)] px-2 py-0.5 text-sm font-extrabold text-white">-{discount.pct}%</span>}
                 </div>
-                {discount && <p className="mt-1 text-sm font-semibold text-emerald-600">Ahorras {formatMoney(currency, discount.saving)}</p>}
               </div>
             )}
             {requiresVariant && !outOfStock && !variant && (

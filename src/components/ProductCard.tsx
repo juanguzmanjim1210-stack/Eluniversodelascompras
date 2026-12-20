@@ -103,11 +103,7 @@ function ProductCardBase({ product, index, currency, buttonText, hiddenPriceText
         {inactive && <span className="absolute inset-0 bg-white/45" />}
 
         <span className="absolute left-2 top-2 flex flex-col items-start gap-1.5">
-          {discount && !inactive && (
-            <span className="rounded-lg bg-[color:var(--c-red)] px-2 py-1 text-xs font-extrabold text-white shadow-lg shadow-black/20 sm:text-sm">
-              -{discount.pct}%
-            </span>
-          )}
+          {/* El porcentaje de descuento ahora solo se muestra en el detalle (modal) */}
           {product.badge && !inactive && (
             <span
               className="rounded-lg px-2 py-1 text-xs font-extrabold text-white shadow-lg sm:text-sm"

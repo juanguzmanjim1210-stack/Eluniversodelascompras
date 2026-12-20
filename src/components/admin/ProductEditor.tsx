@@ -379,7 +379,7 @@ export default function ProductEditor({ productId, onBack }: { productId: string
                 </div>
               </Field>
               <div className="flex flex-wrap gap-1.5">
-                {["Nuevo", "Oferta", "Hot 🔥", "Último"].map((b) => (
+                {["Nuevo", "Oferta", "¡Oferta!", "Super Precio", "Hot 🔥", "Último"].map((b) => (
                   <button
                     key={b}
                     type="button"
