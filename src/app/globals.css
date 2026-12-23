@@ -301,12 +301,12 @@
   }
   /* Texto del título con degradé blanco → crema */
   .title-gold {
-    background: linear-gradient(100deg, #fff 0%, #fff 35%, #fde047 45%, #f59e0b 50%, #fde047 55%, #fff 65%, #fff 100%);
+    background: linear-gradient(100deg, var(--title-color, #fff) 0%, var(--title-color, #fff) 35%, var(--title-accent, #fde047) 50%, var(--title-color, #fff) 65%, var(--title-color, #fff) 100%);
     background-size: 250% 100%;
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
-    filter: drop-shadow(0 3px 0 rgb(120 53 15 / 0.75)) drop-shadow(0 6px 14px rgb(2 6 40 / 0.55));
+    filter: drop-shadow(0 3px 0 rgb(2 6 40 / 0.7)) drop-shadow(0 6px 14px rgb(2 6 40 / 0.55));
     animation: title-shine 5s linear infinite;
   }
   @keyframes title-shine {
@@ -601,4 +601,43 @@
 
 .announce-text {
   text-shadow: 0 2px 0 rgb(90 0 10 / 0.65), 0 3px 8px rgb(0 0 0 / 0.35);
+}
+
+/* ── Portada: aurora en movimiento ── */
+.hero-bg { overflow: hidden; }
+.hero-bg::before,
+.hero-bg::after {
+  content: "";
+  position: absolute;
+  width: 70%;
+  aspect-ratio: 1;
+  border-radius: 9999px;
+  filter: blur(70px);
+  opacity: 0.6;
+  animation: aurora 12s ease-in-out infinite alternate;
+}
+.hero-bg::before { top: -35%; left: -20%; background: var(--c-sky); }
+.hero-bg::after { bottom: -45%; right: -20%; background: #7c3aed; animation-delay: -6s; }
+@keyframes aurora { to { transform: translate(30%, 18%) scale(1.25); } }
+
+/* ── Portada: tarjetas y botones sociales ── */
+.hero-card {
+  border: 1px solid rgb(255 255 255 / 0.3);
+  box-shadow: 0 12px 26px -14px rgb(0 0 40 / 0.8), inset 0 1px 0 rgb(255 255 255 / 0.35);
+  animation: hero-float 4s ease-in-out infinite;
+}
+.hero-social {
+  color: #fff;
+  border: 2px solid rgb(255 255 255 / 0.75);
+  box-shadow: 0 0 18px -2px var(--glow);
+  animation: hero-float 3s ease-in-out infinite;
+}
+.hero-social:hover { filter: brightness(1.15); }
+.hero-social-fb { background: #1877f2; --glow: #60a5fa; }
+.hero-social-wa { background: #16a34a; --glow: #4ade80; animation-delay: -0.7s; }
+.hero-social-ig { background: linear-gradient(45deg, #f59e0b, #e1306c, #8b5cf6); --glow: #f472b6; animation-delay: -1.4s; }
+.hero-social-tt { background: #0f172a; --glow: #22d3ee; animation-delay: -2.1s; }
+@keyframes hero-float { 50% { translate: 0 -6px; } }
+@media (prefers-reduced-motion: reduce) {
+  .hero-bg::before, .hero-bg::after, .hero-card, .hero-social { animation: none; }
 }

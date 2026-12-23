@@ -22,6 +22,10 @@ export const DEFAULT_APPEARANCE: AppearanceSettings = {
   tricolor: true,
   stars: true,
   titleGradient: true,
+  titleFont: "lilita",
+  titleColor: "#ffffff",
+  titleAccent: "#fde047",
+  titleSize: 50,
   logoFloat: true,
   hiddenPriceText: DEFAULT_HIDDEN_PRICE_TEXT,
 };
@@ -57,6 +61,10 @@ export function normalizeAppearance(raw: unknown): AppearanceSettings {
     stars: bool(src.stars, d.stars),
     titleGradient: bool(src.titleGradient, d.titleGradient),
     logoFloat: bool(src.logoFloat, d.logoFloat),
+    titleFont: str(src.titleFont, d.titleFont),
+    titleColor: hex(src.titleColor, d.titleColor),
+    titleAccent: hex(src.titleAccent, d.titleAccent),
+    titleSize: typeof src.titleSize === "number" && Number.isFinite(src.titleSize) ? Math.min(72, Math.max(28, Math.round(src.titleSize))) : d.titleSize,
     hiddenPriceText: str(src.hiddenPriceText, d.hiddenPriceText),
   };
 }

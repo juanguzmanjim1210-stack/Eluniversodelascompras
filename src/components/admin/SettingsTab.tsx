@@ -1,4 +1,6 @@
 "use client";
+import type { CSSProperties } from "react";
+import { TITLE_FONTS, type TitleFont } from "@/lib/title-fonts";
 
 import { useCallback, useEffect, useMemo, useState, type CSSProperties } from "react";
 import type { AppearancePalette, StoreSettings } from "@/lib/types";
@@ -109,7 +111,7 @@ export default function SettingsTab() {
 
   const setPal = (key: keyof AppearancePalette, value: string) =>
     setF((prev) => (prev ? { ...prev, appearance: { ...prev.appearance, palette: { ...prev.appearance.palette, [key]: value } } } : prev));
-  const setApp = (key: "tricolor" | "stars" | "titleGradient" | "logoFloat" | "hiddenPriceText", value: boolean | string) =>
+  const setApp = (key: "tricolor" | "stars" | "titleGradient" | "logoFloat" | "hiddenPriceText" | "titleFont" | "titleColor" | "titleAccent" | "titleSize", value: boolean | string | number) =>
     setF((prev) => (prev ? { ...prev, appearance: { ...prev.appearance, [key]: value } } : prev));
   const resetPalette = () =>
     setF((prev) => (prev ? { ...prev, appearance: { ...prev.appearance, palette: { ...DEFAULT_APPEARANCE.palette } } } : prev));
@@ -169,6 +171,36 @@ export default function SettingsTab() {
           <Field label="Descripción / eslogan" hint="Separa cada mensaje con una línea en blanco y se mostrará como una tarjeta en la portada.">
             <textarea value={f.storeDescription} onChange={(e) => set("storeDescription", e.target.value)} rows={5} placeholder="Descripción / Eslogan" className="field resize-y" />
           </Field>
+        </Card>
+
+        <Card title="Título de la portada" description="Texto, letra, colores y tamaño del nombre" icon={<PaletteIcon className="h-5 w-5" />}>
+          <Field label="Texto del título">
+            <input value={f.storeName} onChange={(e) => set("storeName", e.target.value)} className="field" />
+          </Field>
+          <Field label="Tipo de letra">
+            <select value={f.appearance.titleFont} onChange={(e) => setApp("titleFont", e.target.value)} className="field">
+              {Object.entries(TITLE_FONTS).map(([key, font]) => <option key={key} value={key}>{font.name}</option>)}
+            </select>
+          </Field>
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="Color de las letras">
+              <input type="color" value={f.appearance.titleColor} onChange={(e) => setApp("titleColor", e.target.value)} className="h-11 w-full cursor-pointer rounded-xl" />
+            </Field>
+            <Field label="Color del brillo">
+              <input type="color" value={f.appearance.titleAccent} onChange={(e) => setApp("titleAccent", e.target.value)} className="h-11 w-full cursor-pointer rounded-xl" />
+            </Field>
+          </div>
+          <Field label={`Tamaño (${f.appearance.titleSize} px)`} hint="En pantallas pequeñas se reduce para que quepa.">
+            <input type="range" min={28} max={72} value={f.appearance.titleSize} onChange={(e) => setApp("titleSize", Number(e.target.value))} className="w-full" />
+          </Field>
+          <div className="hero-bg relative isolate overflow-hidden rounded-xl px-3 py-6 text-center">
+            <p
+              className={`${(TITLE_FONTS[f.appearance.titleFont as TitleFont] ?? TITLE_FONTS.lilita).className} relative z-10 uppercase ${f.appearance.titleGradient ? "title-gold" : ""}`}
+              style={{ fontSize: f.appearance.titleSize * 0.6, "--title-color": f.appearance.titleColor, "--title-accent": f.appearance.titleAccent, color: f.appearance.titleGradient ? undefined : f.appearance.titleColor } as CSSProperties}
+            >
+              {f.storeName || "Tu tienda"}
+            </p>
+          </div>
         </Card>
 
         <Card title="Logo y portada" description="Sube la imagen a imgbb.com y pega el enlace" icon={<ImageIcon className="h-5 w-5" />}>
