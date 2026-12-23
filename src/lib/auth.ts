@@ -4,7 +4,6 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { getAdminHash, setAdminHash } from "./data";
 
 const COOKIE_NAME = "admin_session";
-const DEFAULT_PASSWORD = process.env.ADMIN_PASSWORD || "admin123";
 
 let cachedSecret: string | null = null;
 let warnedAboutSecret = false;
@@ -74,31 +73,18 @@ export function safeEqual(a: string, b: string): boolean {
 }
 
 export async function initializeAdminPassword(): Promise<void> {
-  const hash = await getAdminHash();
-  if (!hash) {
-    // No password exists yet - create one from ADMIN_PASSWORD env var
-    const newHash = await bcrypt.hash(DEFAULT_PASSWORD, 10);
-    await setAdminHash(newHash);
-  }
+  if (await getAdminHash()) return;
+  // Solo la primera vez. Sin ADMIN_PASSWORD no se crea ninguna clave por defecto.
+  const initial = process.env.ADMIN_PASSWORD;
+  if (!initial || initial.length < 8) return;
+  await setAdminHash(await bcrypt.hash(initial, 10));
 }
 
 export async function verifyPassword(password: string): Promise<boolean> {
   await initializeAdminPassword();
   const hash = await getAdminHash();
   if (!hash) return false;
-
-  const matches = await bcrypt.compare(password, hash);
-  if (matches) return true;
-
-  // If the password they typed matches ADMIN_PASSWORD env var,
-  // reset the hash (in case DB had a stale hash from before)
-  if (password === DEFAULT_PASSWORD) {
-    const newHash = await bcrypt.hash(DEFAULT_PASSWORD, 10);
-    await setAdminHash(newHash);
-    return true;
-  }
-
-  return false;
+  return bcrypt.compare(password, hash);
 }
 
 export async function changePassword(currentPassword: string, newPassword: string): Promise<{ success: boolean; error?: string }> {
