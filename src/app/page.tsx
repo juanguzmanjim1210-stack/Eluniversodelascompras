@@ -420,9 +420,12 @@ export default function CatalogPage() {
                 {descBlocks.map((b, i) => (
                   <p
                     key={i}
-                    className="hero-card whitespace-pre-line rounded-2xl bg-white/12 px-4 py-3 text-center text-sm font-semibold leading-snug ring-1 ring-white/25 backdrop-blur-md sm:text-[15px]"
+                    className="hero-card whitespace-pre-line rounded-2xl bg-white/12 px-4 py-3 text-center text-sm font-extrabold leading-snug [text-shadow:0_1px_3px_rgb(0_0_40/0.6)] sm:text-base"
                     style={{ animationDelay: `${i * -1.3}s` }}
                   >
+                    <span aria-hidden="true" className="mx-auto mb-1.5 grid h-9 w-9 place-items-center rounded-full bg-white/20 text-lg ring-1 ring-white/50">
+                      {/pago|contra ?entrega/i.test(b) ? "💵" : /env[ií]o/i.test(b) ? "🚚" : /calidad/i.test(b) ? "⭐" : "✨"}
+                    </span>
                     {b}
                   </p>
                 ))}
