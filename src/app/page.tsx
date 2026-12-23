@@ -9,6 +9,7 @@ import ProductCard from "@/components/ProductCard";
 import ProductModal from "@/components/ProductModal";
 import Photo from "@/components/Photo";
 import RichText from "@/components/RichText";
+import SocialFab from "@/components/SocialFab";
 import {
   ArrowUp,
   CartIcon,
@@ -72,6 +73,7 @@ export default function CatalogPage() {
   const lastSig = useRef("");
   const timers = useRef<number[]>([]);
   const sentinelRef = useRef<HTMLDivElement>(null);
+  const catalogRef = useRef<HTMLDivElement>(null);
 
   const cartCount = cartItems.reduce((s, i) => s + i.quantity, 0);
 
@@ -450,6 +452,7 @@ export default function CatalogPage() {
       {appearance.tricolor && <div className="tricolor" aria-hidden="true" />}
 
       {/* ====== CATÁLOGO ====== */}
+      <div ref={catalogRef} aria-hidden="true" />
       <main className="mx-auto max-w-[1400px] px-3 pb-6 sm:px-6 lg:px-8">
         {/* Categorías */}
         <div className="no-scrollbar -mx-3 flex gap-2 overflow-x-auto px-3 pb-7 pt-4 sm:-mx-6 sm:px-6 sm:pt-5 lg:-mx-8 lg:px-8" role="tablist" aria-label="Categorías">
@@ -643,6 +646,8 @@ export default function CatalogPage() {
           </span>
         </div>
       )}
+
+      {store && !locked && <SocialFab store={store} anchorRef={catalogRef} />}
 
       {/* ====== VENTANAS ====== */}
       {selectedProduct && (
