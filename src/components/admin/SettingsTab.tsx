@@ -1,5 +1,4 @@
 "use client";
-import type { CSSProperties } from "react";
 import { TITLE_FONTS, type TitleFont } from "@/lib/title-fonts";
 
 import { useCallback, useEffect, useMemo, useState, type CSSProperties } from "react";
