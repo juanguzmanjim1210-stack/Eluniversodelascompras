@@ -661,3 +661,30 @@
   .hero-bg::before, .hero-bg::after, .hero-card, .hero-social { animation: none; }
   .hero-card::after, .hero-social::after { display: none; }
 }
+
+/* ── Logo: aro de colores giratorio y resplandor (la imagen no cambia) ── */
+.logo-ring { background: none; box-shadow: none; }
+.logo-ring::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: conic-gradient(#22d3ee, #3b82f6, #8b5cf6, #ec4899, #f59e0b, #fde047, #22d3ee);
+  animation: logo-spin 5s linear infinite;
+}
+.logo-ring::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  z-index: -1;
+  border-radius: 9999px;
+  background: conic-gradient(#22d3ee, #8b5cf6, #ec4899, #fde047, #22d3ee);
+  filter: blur(18px);
+  animation: logo-glow 3s ease-in-out infinite alternate;
+}
+.logo-disc { position: relative; border: 3px solid #fff; }
+@keyframes logo-spin { to { rotate: 1turn; } }
+@keyframes logo-glow { from { opacity: 0.45; } to { opacity: 0.95; } }
+@media (prefers-reduced-motion: reduce) {
+  .logo-ring::before, .logo-ring::after { animation: none; }
+}
