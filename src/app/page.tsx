@@ -1,5 +1,6 @@
 "use client";
 import dynamic from "next/dynamic";
+import { Lilita_One } from "next/font/google";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import type { Product, Category, StoreSettings, CartItem, ProductVariant } from "@/lib/types";
 import AnnouncementBar from "@/components/AnnouncementBar";
@@ -28,6 +29,8 @@ import { flyToCart } from "@/lib/fly";
 import { playSaleSound } from "@/lib/sound";
 import { THUMB_WIDTHS } from "@/lib/img";
 import { DEFAULT_APPEARANCE, isLegacyGreen } from "@/lib/theme";
+
+const titleFont = Lilita_One({ subsets: ["latin", "latin-ext"], weight: "400", display: "swap" });
 
 /* El panel de administración pesa bastante y solo lo usa el dueño: se descarga
    únicamente cuando se abre, así la tienda carga más rápido para los clientes. */
@@ -404,10 +407,10 @@ export default function CatalogPage() {
               <FitText
                 as="h1"
                 text={store.storeName}
-                min={22}
-                max={38}
+                min={26}
+                max={50}
                 lines={2}
-                className={`text-center font-extrabold tracking-tight ${appearance.titleGradient ? "title-gold" : "text-white [text-shadow:0_2px_14px_rgb(2_6_40/0.55)]"}`}
+                className={`${titleFont.className} text-center uppercase tracking-wide ${appearance.titleGradient ? "title-gold" : "text-white [text-shadow:0_2px_14px_rgb(2_6_40/0.55)]"}`}
               />
             </div>
 
