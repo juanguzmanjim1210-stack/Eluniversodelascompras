@@ -560,13 +560,21 @@
   .marquee-track { animation: none !important; }
 }
 
-/* Destello que cruza el banner de anuncio. */
+/* Banner de anuncio: relieve, filo dorado, estrellas y destello. */
+.announce {
+  box-shadow: inset 0 10px 14px -10px rgb(255 255 255 / 0.55), inset 0 -10px 14px -10px rgb(0 0 0 / 0.45);
+  border-bottom: 2px solid #fcd34d;
+}
+.announce-star {
+  color: #fde047;
+  animation: announce-twinkle 1.6s ease-in-out infinite;
+}
 .announce::after {
   content: "";
   position: absolute;
   inset: 0 auto 0 0;
   width: 35%;
-  background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.3), transparent);
+  background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.35), transparent);
   transform: translateX(-120%);
   animation: announce-shine 4.5s ease-in-out infinite;
   pointer-events: none;
@@ -574,6 +582,10 @@
 @keyframes announce-shine {
   55%, 100% { transform: translateX(400%); }
 }
+@keyframes announce-twinkle {
+  50% { opacity: 0.55; }
+}
 @media (prefers-reduced-motion: reduce) {
   .announce::after { display: none; }
+  .announce-star { animation: none; }
 }
