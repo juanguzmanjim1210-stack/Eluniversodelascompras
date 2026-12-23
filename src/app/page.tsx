@@ -28,6 +28,7 @@ import { flyToCart } from "@/lib/fly";
 import { playSaleSound } from "@/lib/sound";
 import { THUMB_WIDTHS } from "@/lib/img";
 import { DEFAULT_APPEARANCE, isLegacyGreen } from "@/lib/theme";
+import { TITLE_FONTS, type TitleFont } from "@/lib/title-fonts";
 
 /* El panel de administración pesa bastante y solo lo usa el dueño: se descarga
    únicamente cuando se abre, así la tienda carga más rápido para los clientes. */
@@ -221,6 +222,8 @@ export default function CatalogPage() {
     ? `linear-gradient(90deg, color-mix(in srgb, ${pal.red} 76%, black), ${pal.red}, color-mix(in srgb, ${pal.red} 76%, black))`
     : (store?.announcementColor || pal.red);
   const paletteCss = `:root{--brand:${btnColor};--c-navy:${pal.navy};--c-blue:${pal.blue};--c-sky:${pal.sky};--c-red:${pal.red};--c-gold:${pal.gold};--c-yellow:${pal.yellow};}`;
+  const titleFont = TITLE_FONTS[appearance.titleFont as TitleFont] ?? TITLE_FONTS.lilita;
+  const titleStyle = `:root{--title-color:${appearance.titleColor};--title-accent:${appearance.titleAccent};}`;
   const btnText = store?.buttonText || "Comprar";
   const cur = store?.currency || "$";
 
@@ -258,7 +261,7 @@ export default function CatalogPage() {
     <div id="top" className="min-h-screen" style={{ "--brand": btnColor } as CSSProperties}>
       {/* La paleta se inyecta en :root para que también la usen los elementos
           que viven fuera de este contenedor (el resplandor de fondo del body). */}
-      <style dangerouslySetInnerHTML={{ __html: paletteCss }} />
+      <style dangerouslySetInnerHTML={{ __html: paletteCss + titleStyle }} />
 
       {/* ====== ANUNCIO ====== */}
       {store?.announcementActive && store.announcementText && (
@@ -402,12 +405,13 @@ export default function CatalogPage() {
 
             <div className="w-full max-w-3xl">
               <FitText
+                key={`${appearance.titleFont}-${appearance.titleSize}`}
                 as="h1"
                 text={store.storeName}
                 min={22}
-                max={38}
+                max={appearance.titleSize}
                 lines={2}
-                className={`text-center font-extrabold tracking-tight ${appearance.titleGradient ? "title-gold" : "text-white [text-shadow:0_2px_14px_rgb(2_6_40/0.55)]"}`}
+                className={`${titleFont.className} text-center uppercase tracking-wide ${appearance.titleGradient ? "title-gold" : "text-[color:var(--title-color)] [text-shadow:0_2px_14px_rgb(2_6_40/0.55)]"}`}
               />
             </div>
 
@@ -416,9 +420,12 @@ export default function CatalogPage() {
                 {descBlocks.map((b, i) => (
                   <p
                     key={i}
-                    className="whitespace-pre-line rounded-2xl bg-white/12 px-4 py-3 text-center text-sm font-semibold leading-snug ring-1 ring-white/25 backdrop-blur-md sm:text-[15px]"
-                    style={{ boxShadow: "inset 0 1px 0 rgb(255 255 255 / 0.35)" }}
+                    className="hero-card whitespace-pre-line rounded-2xl bg-white/12 px-4 py-3 text-center text-sm font-extrabold leading-snug [text-shadow:0_1px_3px_rgb(0_0_40/0.6)] sm:text-base"
+                    style={{ animationDelay: `${i * -1.3}s` }}
                   >
+                    <span aria-hidden="true" className="mx-auto mb-1.5 grid h-9 w-9 place-items-center rounded-full bg-white/20 text-lg ring-1 ring-white/50">
+                      {/pago|contra ?entrega/i.test(b) ? "💵" : /env[ií]o/i.test(b) ? "🚚" : /calidad/i.test(b) ? "⭐" : "✨"}
+                    </span>
                     {b}
                   </p>
                 ))}
@@ -429,10 +436,10 @@ export default function CatalogPage() {
 
             {hasSocial && (
               <div className="flex items-center justify-center gap-3">
-                {store.facebook && <a href={store.facebook} target="_blank" rel="noopener noreferrer" title="Facebook" aria-label="Facebook" className="btn btn-glass h-11 w-11 rounded-full hover:bg-white hover:text-[#1877f2]"><FacebookIcon className="h-5 w-5" /></a>}
-                {store.whatsapp && <a href={store.whatsapp} target="_blank" rel="noopener noreferrer" title="WhatsApp" aria-label="WhatsApp" className="btn btn-glass h-11 w-11 rounded-full hover:bg-white hover:text-[#12b350]"><WhatsAppIcon className="h-5 w-5" /></a>}
-                {store.instagram && <a href={store.instagram} target="_blank" rel="noopener noreferrer" title="Instagram" aria-label="Instagram" className="btn btn-glass h-11 w-11 rounded-full hover:bg-white hover:text-[#e1306c]"><InstagramIcon className="h-5 w-5" /></a>}
-                {store.tiktok && <a href={store.tiktok} target="_blank" rel="noopener noreferrer" title="TikTok" aria-label="TikTok" className="btn btn-glass h-11 w-11 rounded-full hover:bg-white hover:text-slate-900"><TikTokIcon className="h-5 w-5" /></a>}
+                {store.facebook && <a href={store.facebook} target="_blank" rel="noopener noreferrer" title="Facebook" aria-label="Facebook" className="btn hero-social hero-social-fb h-12 w-12 rounded-full"><FacebookIcon className="h-5 w-5" /></a>}
+                {store.whatsapp && <a href={store.whatsapp} target="_blank" rel="noopener noreferrer" title="WhatsApp" aria-label="WhatsApp" className="btn hero-social hero-social-wa h-12 w-12 rounded-full"><WhatsAppIcon className="h-5 w-5" /></a>}
+                {store.instagram && <a href={store.instagram} target="_blank" rel="noopener noreferrer" title="Instagram" aria-label="Instagram" className="btn hero-social hero-social-ig h-12 w-12 rounded-full"><InstagramIcon className="h-5 w-5" /></a>}
+                {store.tiktok && <a href={store.tiktok} target="_blank" rel="noopener noreferrer" title="TikTok" aria-label="TikTok" className="btn hero-social hero-social-tt h-12 w-12 rounded-full"><TikTokIcon className="h-5 w-5" /></a>}
               </div>
             )}
           </div>

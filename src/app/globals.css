@@ -301,11 +301,20 @@
   }
   /* Texto del título con degradé blanco → crema */
   .title-gold {
-    background: linear-gradient(180deg, #ffffff 28%, #fff0a8 100%);
+    background: linear-gradient(100deg, var(--title-color, #fff) 0%, var(--title-color, #fff) 35%, var(--title-accent, #fde047) 50%, var(--title-color, #fff) 65%, var(--title-color, #fff) 100%);
+    background-size: 250% 100%;
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
-    filter: drop-shadow(0 2px 10px rgb(2 6 40 / 0.5));
+    filter: drop-shadow(0 3px 0 rgb(2 6 40 / 0.7)) drop-shadow(0 6px 14px rgb(2 6 40 / 0.55));
+    animation: title-shine 5s linear infinite;
+  }
+  @keyframes title-shine {
+    from { background-position: 100% 0; }
+    to { background-position: -67% 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .title-gold { animation: none; }
   }
   /* Campo de estrellas del «universo» */
   .stars { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
@@ -592,4 +601,63 @@
 
 .announce-text {
   text-shadow: 0 2px 0 rgb(90 0 10 / 0.65), 0 3px 8px rgb(0 0 0 / 0.35);
+}
+
+/* ── Portada: aurora en movimiento ── */
+.hero-bg { overflow: hidden; }
+.hero-bg::before,
+.hero-bg::after {
+  content: "";
+  position: absolute;
+  width: 70%;
+  aspect-ratio: 1;
+  border-radius: 9999px;
+  filter: blur(70px);
+  opacity: 0.6;
+  animation: aurora 12s ease-in-out infinite alternate;
+}
+.hero-bg::before { top: -35%; left: -20%; background: var(--c-sky); }
+.hero-bg::after { bottom: -45%; right: -20%; background: #7c3aed; animation-delay: -6s; }
+@keyframes aurora { to { transform: translate(30%, 18%) scale(1.25); } }
+
+/* ── Portada: tarjetas y botones sociales ── */
+.hero-card,
+.hero-social {
+  position: relative;
+  overflow: hidden;
+  color: #fff;
+  background: linear-gradient(135deg, rgb(255 255 255 / 0.3), rgb(255 255 255 / 0.06) 55%, rgb(255 255 255 / 0.18));
+  border: 1px solid rgb(255 255 255 / 0.5);
+  -webkit-backdrop-filter: blur(16px) saturate(1.8);
+  backdrop-filter: blur(16px) saturate(1.8);
+}
+/* Reflejo que cruza el vidrio. */
+.hero-card::after,
+.hero-social::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.45) 50%, transparent 65%);
+  transform: translateX(-130%);
+  animation: glass-shine 5s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes glass-shine { 45%, 100% { transform: translateX(130%); } }
+.hero-card {
+  box-shadow: 0 16px 30px -16px rgb(0 0 40 / 0.85), inset 0 1px 0 rgb(255 255 255 / 0.6), inset 0 -10px 20px -14px rgb(255 255 255 / 0.5);
+  animation: hero-float 4s ease-in-out infinite;
+}
+.hero-social {
+  box-shadow: 0 0 20px -4px var(--glow), inset 0 1px 0 rgb(255 255 255 / 0.7), inset 0 0 16px -6px var(--glow);
+  animation: hero-float 3s ease-in-out infinite;
+}
+.hero-social:hover { background: var(--glow); }
+.hero-social-fb { --glow: #3b82f6; }
+.hero-social-wa { --glow: #22c55e; animation-delay: -0.7s; }
+.hero-social-ig { --glow: #ec4899; animation-delay: -1.4s; }
+.hero-social-tt { --glow: #22d3ee; animation-delay: -2.1s; }
+@keyframes hero-float { 50% { translate: 0 -6px; } }
+@media (prefers-reduced-motion: reduce) {
+  .hero-bg::before, .hero-bg::after, .hero-card, .hero-social { animation: none; }
+  .hero-card::after, .hero-social::after { display: none; }
 }

@@ -17,6 +17,11 @@ export interface AppearanceSettings {
   stars: boolean;
   /** Título de la tienda en degradé blanco → crema. */
   titleGradient: boolean;
+  /** Tipografía, colores y tamaño máximo (px) del título. */
+  titleFont: string;
+  titleColor: string;
+  titleAccent: string;
+  titleSize: number;
   /** Vuelo, órbita y sombra del logo. */
   logoFloat: boolean;
   /** Texto que se muestra cuando el precio está oculto (00). */
