@@ -36,6 +36,20 @@ const AdminPanel = dynamic(() => import("@/components/AdminPanel"), { ssr: false
 
 type SortKey = "default" | "price-asc" | "price-desc" | "name";
 
+/* Icono de línea de cada tarjeta de la portada, elegido según su texto. */
+function HeroIcon({ text }: { text: string }) {
+  const d = /pago|contra ?entrega/i.test(text)
+    ? "M3 7h18v10H3zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5M6 12h.01M18 12h.01"
+    : /env[ií]o/i.test(text)
+      ? "M3 6h11v10H3zM14 9h4l3 3v4h-7M7 15a2 2 0 1 0 0 4 2 2 0 0 0 0-4M17 15a2 2 0 1 0 0 4 2 2 0 0 0 0-4"
+      : "M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z";
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="mx-auto mb-1 h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d={d} />
+    </svg>
+  );
+}
+
 function ProductSkeleton() {
   return (
     <div className="card overflow-hidden" aria-hidden="true">
@@ -410,22 +424,20 @@ export default function CatalogPage() {
                 text={store.storeName}
                 min={22}
                 max={appearance.titleSize}
-                lines={2}
+                lines={4}
                 className={`${titleFont.className} text-center uppercase tracking-wide ${appearance.titleGradient ? "title-gold" : "text-[color:var(--title-color)] [text-shadow:0_2px_14px_rgb(2_6_40/0.55)]"}`}
               />
             </div>
 
             {descBlocks.length > 1 ? (
-              <div className={`grid w-full gap-2.5 ${descBlocks.length === 2 ? "sm:grid-cols-2" : "sm:grid-cols-3"}`}>
+              <div className="flex w-full max-w-xl flex-col gap-3">
                 {descBlocks.map((b, i) => (
                   <p
                     key={i}
-                    className="hero-card whitespace-pre-line rounded-2xl bg-white/12 px-4 py-3 text-center text-sm font-extrabold leading-snug [text-shadow:0_1px_3px_rgb(0_0_40/0.6)] sm:text-base"
+                    className="hero-card whitespace-pre-line rounded-2xl bg-white/12 px-4 py-3 text-center text-sm font-medium leading-snug sm:text-base"
                     style={{ animationDelay: `${i * -1.3}s` }}
                   >
-                    <span aria-hidden="true" className="mx-auto mb-1.5 grid h-9 w-9 place-items-center rounded-full bg-white/20 text-lg ring-1 ring-white/50">
-                      {/pago|contra ?entrega/i.test(b) ? "💵" : /env[ií]o/i.test(b) ? "🚚" : /calidad/i.test(b) ? "⭐" : "✨"}
-                    </span>
+                    <HeroIcon text={b} />
                     {b}
                   </p>
                 ))}
