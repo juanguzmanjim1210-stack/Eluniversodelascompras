@@ -2,6 +2,7 @@
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import type { Product, Category, StoreSettings, CartItem, ProductVariant } from "@/lib/types";
+import AnnouncementBar from "@/components/AnnouncementBar";
 import Cart from "@/components/Cart";
 import FitText from "@/components/FitText";
 import Lightbox from "@/components/Lightbox";
@@ -261,19 +262,7 @@ export default function CatalogPage() {
 
       {/* ====== ANUNCIO ====== */}
       {store?.announcementActive && store.announcementText && (
-        <div style={{ background: announceBg }} className="overflow-hidden py-2 text-white sm:py-2.5">
-          <div className="marquee-track inline-flex whitespace-nowrap" style={{ animationDuration: `${store.announcementSpeed || 40}s` }}>
-            {[0, 1].map((half) => (
-              <span key={half} className="inline-flex">
-                {[0, 1, 2, 3, 4, 5].map((i) => (
-                  <span key={i} className="mx-6 text-sm font-extrabold tracking-wide drop-shadow-sm sm:mx-10 sm:text-lg md:text-xl">
-                    ⭐ {store.announcementText} ⭐
-                  </span>
-                ))}
-              </span>
-            ))}
-          </div>
-        </div>
+        <AnnouncementBar text={store.announcementText} background={announceBg} speed={store.announcementSpeed || 40} />
       )}
 
       {/* ====== ENCABEZADO FIJO ====== */}
