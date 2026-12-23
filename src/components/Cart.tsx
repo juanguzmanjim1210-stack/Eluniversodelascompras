@@ -62,18 +62,7 @@ export default function Cart({
     const waWindow = window.open("", "_blank");
     if (waWindow) waWindow.document.title = "Abriendo WhatsApp...";
 
-    // Descontar stock de variantes
-    for (const item of items) {
-      if (item.variant) {
-        try {
-          await fetch(`/api/products/${item.product.id}/variants/stock`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ variantId: item.variant.id, quantity: item.quantity }),
-          });
-        } catch { /* continue */ }
-      }
-    }
+    // El stock no se descuenta aquí: el dueño lo ajusta en el panel al confirmar la venta.
 
     let message = `🛒 *NUEVO PEDIDO - ${storeName}*\n`;
     message += `━━━━━━━━━━━━━━━━━━━━━\n\n`;
