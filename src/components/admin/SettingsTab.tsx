@@ -110,7 +110,7 @@ export default function SettingsTab() {
 
   const setPal = (key: keyof AppearancePalette, value: string) =>
     setF((prev) => (prev ? { ...prev, appearance: { ...prev.appearance, palette: { ...prev.appearance.palette, [key]: value } } } : prev));
-  const setApp = (key: "tricolor" | "stars" | "titleGradient" | "logoFloat" | "hiddenPriceText" | "titleFont" | "titleColor" | "titleAccent" | "titleSize" | "maintenance" | "maintenanceMessage", value: boolean | string | number) =>
+  const setApp = (key: "tricolor" | "stars" | "titleGradient" | "logoFloat" | "hiddenPriceText" | "titleFont" | "titleColor" | "titleAccent" | "titleSize" | "maintenance" | "maintenanceMessage" | "maintenanceShowName" | "maintenanceTitle" | "maintenanceFont" | "maintenanceTextScale" | "maintenanceLogoSize", value: boolean | string | number) =>
     setF((prev) => (prev ? { ...prev, appearance: { ...prev.appearance, [key]: value } } : prev));
   const resetPalette = () =>
     setF((prev) => (prev ? { ...prev, appearance: { ...prev.appearance, palette: { ...DEFAULT_APPEARANCE.palette } } } : prev));
@@ -177,6 +177,24 @@ export default function SettingsTab() {
             <input type="checkbox" checked={f.appearance.maintenance} onChange={(e) => setApp("maintenance", e.target.checked)} className="h-6 w-6" />
             Activar modo mantenimiento
           </label>
+          <label className="flex cursor-pointer items-center gap-3 font-semibold">
+            <input type="checkbox" checked={f.appearance.maintenanceShowName} onChange={(e) => setApp("maintenanceShowName", e.target.checked)} className="h-6 w-6" />
+            Mostrar el nombre de la tienda en esta pantalla
+          </label>
+          <Field label="Título del aviso">
+            <input value={f.appearance.maintenanceTitle} onChange={(e) => setApp("maintenanceTitle", e.target.value)} className="field" />
+          </Field>
+          <Field label="Tipo de letra">
+            <select value={f.appearance.maintenanceFont} onChange={(e) => setApp("maintenanceFont", e.target.value)} className="field">
+              {Object.entries(TITLE_FONTS).map(([key, font]) => <option key={key} value={key}>{font.name}</option>)}
+            </select>
+          </Field>
+          <Field label={`Tamaño de los textos (${f.appearance.maintenanceTextScale}%)`}>
+            <input type="range" min={70} max={160} step={5} value={f.appearance.maintenanceTextScale} onChange={(e) => setApp("maintenanceTextScale", Number(e.target.value))} className="w-full" />
+          </Field>
+          <Field label={`Tamaño del logo (${f.appearance.maintenanceLogoSize} px)`} hint="En el celular no pasa del ancho de la pantalla.">
+            <input type="range" min={120} max={420} step={4} value={f.appearance.maintenanceLogoSize} onChange={(e) => setApp("maintenanceLogoSize", Number(e.target.value))} className="w-full" />
+          </Field>
           <Field label="Mensaje para los clientes" hint="Guarda los cambios para aplicarlo.">
             <textarea rows={3} value={f.appearance.maintenanceMessage} onChange={(e) => setApp("maintenanceMessage", e.target.value)} className="field" />
           </Field>

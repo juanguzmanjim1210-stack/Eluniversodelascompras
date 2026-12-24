@@ -25,6 +25,12 @@ export interface AppearanceSettings {
   /** Oculta el catálogo a los clientes y muestra el aviso de mantenimiento. */
   maintenance: boolean;
   maintenanceMessage: string;
+  /** Ajustes visuales solo de la pantalla de mantenimiento. */
+  maintenanceShowName: boolean;
+  maintenanceTitle: string;
+  maintenanceFont: string;
+  maintenanceTextScale: number;
+  maintenanceLogoSize: number;
   /** Vuelo, órbita y sombra del logo. */
   logoFloat: boolean;
   /** Texto que se muestra cuando el precio está oculto (00). */
