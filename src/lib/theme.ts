@@ -26,6 +26,8 @@ export const DEFAULT_APPEARANCE: AppearanceSettings = {
   titleColor: "#ffffff",
   titleAccent: "#fde047",
   titleSize: 50,
+  maintenance: false,
+  maintenanceMessage: "Preparamos cosas increíbles para ti ✨\n¡Vuelve muy pronto!",
   logoFloat: true,
   hiddenPriceText: DEFAULT_HIDDEN_PRICE_TEXT,
 };
@@ -61,6 +63,8 @@ export function normalizeAppearance(raw: unknown): AppearanceSettings {
     stars: bool(src.stars, d.stars),
     titleGradient: bool(src.titleGradient, d.titleGradient),
     logoFloat: bool(src.logoFloat, d.logoFloat),
+    maintenance: bool(src.maintenance, d.maintenance),
+    maintenanceMessage: str(src.maintenanceMessage, d.maintenanceMessage),
     titleFont: str(src.titleFont, d.titleFont),
     titleColor: hex(src.titleColor, d.titleColor),
     titleAccent: hex(src.titleAccent, d.titleAccent),

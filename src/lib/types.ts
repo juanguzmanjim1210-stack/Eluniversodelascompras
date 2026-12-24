@@ -22,6 +22,9 @@ export interface AppearanceSettings {
   titleColor: string;
   titleAccent: string;
   titleSize: number;
+  /** Oculta el catálogo a los clientes y muestra el aviso de mantenimiento. */
+  maintenance: boolean;
+  maintenanceMessage: string;
   /** Vuelo, órbita y sombra del logo. */
   logoFloat: boolean;
   /** Texto que se muestra cuando el precio está oculto (00). */

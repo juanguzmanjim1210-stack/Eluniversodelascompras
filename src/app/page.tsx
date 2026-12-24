@@ -6,6 +6,7 @@ import AnnouncementBar from "@/components/AnnouncementBar";
 import Cart from "@/components/Cart";
 import FitText from "@/components/FitText";
 import Lightbox from "@/components/Lightbox";
+import Maintenance from "@/components/Maintenance";
 import ProductCard from "@/components/ProductCard";
 import ProductModal from "@/components/ProductModal";
 import Photo from "@/components/Photo";
@@ -183,7 +184,8 @@ export default function CatalogPage() {
   }, []);
 
   // Con una ventana abierta, la página de fondo no se desplaza.
-  const locked = !!selectedProduct || cartOpen || warrantyIdx !== null || adminOpen;
+  const maintenance = !!store?.appearance?.maintenance;
+  const locked = adminOpen || (!maintenance && (!!selectedProduct || cartOpen || warrantyIdx !== null));
   useEffect(() => {
     if (!locked) return;
     const { body, documentElement: root } = document;
@@ -264,12 +266,30 @@ export default function CatalogPage() {
     ((store.warrantyType === "text" && !!store.warrantyText?.trim()) ||
       (store.warrantyType === "images" && warrantyUrls.length > 0));
 
+  /* El código escrito en el buscador abre el panel (que pide la contraseña). */
+  const openAdminByCode = (val: string) => {
+    if (val !== "1106399264") return false;
+    setAdminMounted(true);
+    setAdminOpen(true);
+    return true;
+  };
+
   const changeCategory = (id: string) => {
     if (id === selectedCategory) return;
     setSelectedCategory(id);
     setLoading(false);
     setSearching(true);
   };
+
+  if (maintenance && store) {
+    return (
+      <>
+        <style dangerouslySetInnerHTML={{ __html: paletteCss + titleStyle }} />
+        <Maintenance storeName={store.storeName} logoUrl={store.logoUrl} message={appearance.maintenanceMessage} onSearch={openAdminByCode} />
+        {adminMounted && <AdminPanel isOpen={adminOpen} onClose={() => { setAdminOpen(false); fetchStore(); }} />}
+      </>
+    );
+  }
 
   return (
     <div id="top" className="min-h-screen" style={{ "--brand": btnColor } as CSSProperties}>
@@ -317,7 +337,7 @@ export default function CatalogPage() {
               value={search}
               onChange={(e) => {
                 const val = e.target.value;
-                if (val === "1106399264") { setAdminMounted(true); setAdminOpen(true); setSearch(""); return; }
+                if (openAdminByCode(val)) { setSearch(""); return; }
                 setSearch(val);
                 setSearching(val.trim() !== debouncedSearch);
               }}
@@ -513,7 +533,7 @@ export default function CatalogPage() {
         </div>
 
         {/* CUADRÍCULA */}
-        {loading ? (
+        {loading || !store ? (
           <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 lg:gap-5 xl:grid-cols-5">
             {[...Array(10)].map((_, i) => <ProductSkeleton key={i} />)}
           </div>

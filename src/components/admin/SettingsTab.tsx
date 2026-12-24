@@ -110,7 +110,7 @@ export default function SettingsTab() {
 
   const setPal = (key: keyof AppearancePalette, value: string) =>
     setF((prev) => (prev ? { ...prev, appearance: { ...prev.appearance, palette: { ...prev.appearance.palette, [key]: value } } } : prev));
-  const setApp = (key: "tricolor" | "stars" | "titleGradient" | "logoFloat" | "hiddenPriceText" | "titleFont" | "titleColor" | "titleAccent" | "titleSize", value: boolean | string | number) =>
+  const setApp = (key: "tricolor" | "stars" | "titleGradient" | "logoFloat" | "hiddenPriceText" | "titleFont" | "titleColor" | "titleAccent" | "titleSize" | "maintenance" | "maintenanceMessage", value: boolean | string | number) =>
     setF((prev) => (prev ? { ...prev, appearance: { ...prev.appearance, [key]: value } } : prev));
   const resetPalette = () =>
     setF((prev) => (prev ? { ...prev, appearance: { ...prev.appearance, palette: { ...DEFAULT_APPEARANCE.palette } } } : prev));
@@ -169,6 +169,16 @@ export default function SettingsTab() {
           </Field>
           <Field label="Descripción / eslogan" hint="Separa cada mensaje con una línea en blanco y se mostrará como una tarjeta en la portada.">
             <textarea value={f.storeDescription} onChange={(e) => set("storeDescription", e.target.value)} rows={5} placeholder="Descripción / Eslogan" className="field resize-y" />
+          </Field>
+        </Card>
+
+        <Card title="Modo mantenimiento" description="Oculta el catálogo mientras haces arreglos" icon={<PaletteIcon className="h-5 w-5" />}>
+          <label className="flex cursor-pointer items-center gap-3 font-semibold">
+            <input type="checkbox" checked={f.appearance.maintenance} onChange={(e) => setApp("maintenance", e.target.checked)} className="h-6 w-6" />
+            Activar modo mantenimiento
+          </label>
+          <Field label="Mensaje para los clientes" hint="Guarda los cambios para aplicarlo.">
+            <textarea rows={3} value={f.appearance.maintenanceMessage} onChange={(e) => setApp("maintenanceMessage", e.target.value)} className="field" />
           </Field>
         </Card>
 
