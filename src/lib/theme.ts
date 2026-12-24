@@ -27,7 +27,7 @@ export const DEFAULT_APPEARANCE: AppearanceSettings = {
   titleAccent: "#fde047",
   titleSize: 50,
   maintenance: false,
-  maintenanceMessage: "Estamos mejorando la tienda para ti. ¡Volvemos muy pronto!",
+  maintenanceMessage: "Preparamos cosas increíbles para ti ✨\n¡Vuelve muy pronto!",
   logoFloat: true,
   hiddenPriceText: DEFAULT_HIDDEN_PRICE_TEXT,
 };
