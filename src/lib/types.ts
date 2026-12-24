@@ -23,6 +23,8 @@ export interface AppearanceSettings {
   titleAccent: string;
   titleSize: number;
   /** Oculta el catálogo a los clientes y muestra el aviso de mantenimiento. */
+  /** Diámetro máximo (px) del logo de la portada. */
+  logoSize: number;
   maintenance: boolean;
   maintenanceMessage: string;
   /** Ajustes visuales solo de la pantalla de mantenimiento. */

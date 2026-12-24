@@ -421,12 +421,11 @@ export default function CatalogPage() {
 
           <div className="mx-auto flex max-w-4xl flex-col items-center gap-6 px-4 pb-14 pt-10 text-center sm:px-6 md:pb-16 md:pt-12 lg:px-8">
             {/* Logo redondo con aro de vidrio, órbita dorada y sombra que acompaña al vuelo */}
-            <div className={`${appearance.logoFloat ? "logo-float" : ""} mb-8 h-32 w-32 shrink-0 sm:h-40 sm:w-40`}>
-              {appearance.logoFloat && <div className="logo-orbit" aria-hidden="true" />}
+            <div className={`${appearance.logoFloat ? "logo-float" : ""} mb-8 aspect-square shrink-0`} style={{ width: `min(${appearance.logoSize}px, 85vw)` }}>
               <div className="logo-ring">
                 <div className="logo-disc">
                   {store.logoUrl ? (
-                    <Photo src={store.logoUrl} sizes="160px" widths={[256, 384]} alt="Logo" loading="eager" fetchPriority="high" decoding="async" draggable={false} />
+                    <Photo src={store.logoUrl} sizes="360px" widths={[640, 828]} alt="Logo" loading="eager" fetchPriority="high" decoding="async" draggable={false} />
                   ) : (
                     <span className="grid h-full w-full place-items-center bg-white text-5xl font-extrabold text-brand">
                       {store.storeName.charAt(0).toUpperCase()}
