@@ -285,7 +285,7 @@ export default function CatalogPage() {
     return (
       <>
         <style dangerouslySetInnerHTML={{ __html: paletteCss + titleStyle }} />
-        <Maintenance storeName={store.storeName} logoUrl={store.logoUrl} message={appearance.maintenanceMessage} onSearch={openAdminByCode} />
+        <Maintenance storeName={store.storeName} logoUrl={store.logoUrl} appearance={appearance} onSearch={openAdminByCode} />
         {adminMounted && <AdminPanel isOpen={adminOpen} onClose={() => { setAdminOpen(false); fetchStore(); }} />}
       </>
     );
