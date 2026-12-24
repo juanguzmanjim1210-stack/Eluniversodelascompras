@@ -110,7 +110,7 @@ export default function SettingsTab() {
 
   const setPal = (key: keyof AppearancePalette, value: string) =>
     setF((prev) => (prev ? { ...prev, appearance: { ...prev.appearance, palette: { ...prev.appearance.palette, [key]: value } } } : prev));
-  const setApp = (key: "tricolor" | "stars" | "titleGradient" | "logoFloat" | "hiddenPriceText" | "titleFont" | "titleColor" | "titleAccent" | "titleSize" | "maintenance" | "maintenanceMessage" | "maintenanceShowName" | "maintenanceTitle" | "maintenanceFont" | "maintenanceTextScale" | "maintenanceLogoSize", value: boolean | string | number) =>
+  const setApp = (key: "tricolor" | "stars" | "titleGradient" | "logoFloat" | "hiddenPriceText" | "titleFont" | "titleColor" | "titleAccent" | "titleSize" | "logoSize" | "maintenance" | "maintenanceMessage" | "maintenanceShowName" | "maintenanceTitle" | "maintenanceFont" | "maintenanceTextScale" | "maintenanceLogoSize", value: boolean | string | number) =>
     setF((prev) => (prev ? { ...prev, appearance: { ...prev.appearance, [key]: value } } : prev));
   const resetPalette = () =>
     setF((prev) => (prev ? { ...prev, appearance: { ...prev.appearance, palette: { ...DEFAULT_APPEARANCE.palette } } } : prev));
@@ -231,6 +231,9 @@ export default function SettingsTab() {
         </Card>
 
         <Card title="Logo y portada" description="Sube la imagen a imgbb.com y pega el enlace" icon={<ImageIcon className="h-5 w-5" />}>
+          <Field label={`Tamaño del logo en la portada (${f.appearance.logoSize} px)`} hint="En el celular no pasa del ancho de la pantalla. Guarda para aplicarlo.">
+            <input type="range" min={120} max={360} step={4} value={f.appearance.logoSize} onChange={(e) => setApp("logoSize", Number(e.target.value))} className="w-full" />
+          </Field>
           <div className="flex items-center gap-3">
             <span className="logo-chip grid h-14 w-14 shrink-0 place-items-center text-slate-300 sm:h-16 sm:w-16">
               {f.logoUrl ? <Photo src={f.logoUrl} sizes="64px" widths={THUMB_WIDTHS} alt="" draggable={false} /> : <ImageIcon className="h-6 w-6" />}
@@ -326,7 +329,7 @@ export default function SettingsTab() {
                 <Switch checked={f.appearance.tricolor} onChange={(v) => setApp("tricolor", v)} label="Franja tricolor" description="Amarillo · azul · rojo en la portada y sobre el pie" />
                 <Switch checked={f.appearance.stars} onChange={(v) => setApp("stars", v)} label="Estrellas" description="Fondo cósmico cuando no hay imagen de portada" />
                 <Switch checked={f.appearance.titleGradient} onChange={(v) => setApp("titleGradient", v)} label="Título en degradé" description="El nombre de la tienda en blanco y crema" />
-                <Switch checked={f.appearance.logoFloat} onChange={(v) => setApp("logoFloat", v)} label="Logo flotante" description="Vuelo, órbita dorada y sombra" />
+                <Switch checked={f.appearance.logoFloat} onChange={(v) => setApp("logoFloat", v)} label="Logo flotante" description="Vuelo y sombra" />
               </div>
               <div className="mt-3 overflow-hidden rounded-2xl border border-slate-200">
                 <div className="hero-bg px-4 py-5 text-center">
