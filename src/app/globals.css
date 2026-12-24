@@ -688,3 +688,11 @@
 @media (prefers-reduced-motion: reduce) {
   .logo-ring::before, .logo-ring::after { animation: none; }
 }
+
+/* ── Barra de avance de la pantalla de mantenimiento ── */
+.maintenance-bar {
+  background: linear-gradient(90deg, #22d3ee, #fde047, #ec4899);
+  animation: maintenance-slide 1.8s ease-in-out infinite alternate;
+}
+@keyframes maintenance-slide { to { transform: translateX(200%); } }
+@media (prefers-reduced-motion: reduce) { .maintenance-bar { animation: none; } }
