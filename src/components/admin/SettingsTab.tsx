@@ -329,7 +329,7 @@ export default function SettingsTab() {
                 <Switch checked={f.appearance.tricolor} onChange={(v) => setApp("tricolor", v)} label="Franja tricolor" description="Amarillo · azul · rojo en la portada y sobre el pie" />
                 <Switch checked={f.appearance.stars} onChange={(v) => setApp("stars", v)} label="Estrellas" description="Fondo cósmico cuando no hay imagen de portada" />
                 <Switch checked={f.appearance.titleGradient} onChange={(v) => setApp("titleGradient", v)} label="Título en degradé" description="El nombre de la tienda en blanco y crema" />
-                <Switch checked={f.appearance.logoFloat} onChange={(v) => setApp("logoFloat", v)} label="Logo flotante" description="Vuelo, órbita dorada y sombra" />
+                <Switch checked={f.appearance.logoFloat} onChange={(v) => setApp("logoFloat", v)} label="Logo flotante" description="Vuelo y sombra" />
               </div>
               <div className="mt-3 overflow-hidden rounded-2xl border border-slate-200">
                 <div className="hero-bg px-4 py-5 text-center">
